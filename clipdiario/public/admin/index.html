@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClipDiário — Painel do Operador</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy: #1A2B4A;
+      --red: #C8102E;
+      --red-dark: #9E0B23;
+      --gray-50: #F7F8FA;
+      --gray-100: #ECEEF2;
+      --gray-200: #D5D9E0;
+      --gray-400: #8B929E;
+      --gray-600: #555D6B;
+      --gray-900: #1C2026;
+      --white: #FFFFFF;
+      --font-body: 'Inter', system-ui, sans-serif;
+      --font-display: 'Playfair Display', Georgia, serif;
+      --radius: 8px;
+      --radius-lg: 12px;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--gray-50);
+      color: var(--gray-900);
+      min-height: 100vh;
+    }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      background: var(--navy);
+      color: white;
+      padding: 0 24px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .topbar-logo {
+      font-family: var(--font-display);
+      font-size: 20px;
+      letter-spacing: -0.5px;
+    }
+    .topbar-logo em { color: var(--red); font-style: normal; }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 13px;
+      opacity: 0.85;
+    }
+    .topbar-date { color: #9EB3D0; font-size: 12px; }
+
+    /* ── LAYOUT ── */
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 0;
+      min-height: calc(100vh - 52px);
+    }
+
+    /* ── MAIN PANEL ── */
+    .main {
+      padding: 24px;
+      border-right: 1px solid var(--gray-200);
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--gray-400);
+      margin-bottom: 12px;
+    }
+
+    /* ── SEARCH BAR ── */
+    .search-bar {
+      background: white;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+    .search-field { display: flex; flex-direction: column; gap: 5px; }
+    .search-field label { font-size: 11px; font-weight: 500; color: var(--gray-600); }
+    .search-field select,
+    .search-field input {
+      height: 38px;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      padding: 0 12px;
+      font-size: 14px;
+      font-family: var(--font-body);
+      color: var(--gray-900);
+      background: var(--gray-50);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .search-field select:focus,
+    .search-field input:focus { border-color: var(--navy); background: white; }
+    .search-field.grow { flex: 1; min-width: 200px; }
+    .search-field select { min-width: 220px; }
+
+    .btn {
+      height: 38px;
+      padding: 0 18px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 500;
+      font-family: var(--font-body);
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--navy); color: white; }
+    .btn-primary:hover { background: #243d67; }
+    .btn-primary:disabled { background: var(--gray-200); color: var(--gray-400); cursor: default; }
+    .btn-danger { background: var(--red); color: white; }
+    .btn-danger:hover { background: var(--red-dark); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--navy);
+      border: 1px solid var(--gray-200);
+    }
+    .btn-ghost:hover { background: var(--gray-100); }
+    .btn-sm { height: 30px; padding: 0 12px; font-size: 12px; }
+
+    /* ── RESULTS ── */
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .news-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .news-card {
+      background: white;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      gap: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      user-select: none;
+    }
+    .news-card:hover { border-color: #9EB3D0; }
+    .news-card.selected {
+      border-color: var(--navy);
+      background: #F0F4FB;
+    }
+
+    .check-box {
+      width: 20px; height: 20px;
+      border: 2px solid var(--gray-200);
+      border-radius: 5px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.12s;
+    }
+    .news-card.selected .check-box {
+      background: var(--red);
+      border-color: var(--red);
+    }
+    .check-icon {
+      display: none;
+      width: 11px; height: 7px;
+      border-left: 2px solid white;
+      border-bottom: 2px solid white;
+      transform: rotate(-45deg) translateY(-1px);
+    }
+    .news-card.selected .check-icon { display: block; }
+
+    .news-thumb {
+      width: 80px; height: 60px;
+      border-radius: 6px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--gray-100);
+    }
+    .news-thumb-placeholder {
+      width: 80px; height: 60px;
+      border-radius: 6px;
+      background: var(--gray-100);
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--gray-400);
+      font-size: 22px;
+    }
+
+    .news-body { flex: 1; min-width: 0; }
+    .news-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--navy);
+      background: #E0E8F4;
+      padding: 2px 8px;
+      border-radius: 3px;
+      margin-bottom: 5px;
+    }
+    .news-title {
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--gray-900);
+      margin-bottom: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .news-desc {
+      font-size: 12px;
+      color: var(--gray-400);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .news-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .news-time { font-size: 11px; color: var(--gray-400); }
+    .news-source-name { font-size: 11px; color: var(--gray-600); font-weight: 500; }
+    .news-link {
+      font-size: 11px;
+      color: var(--navy);
+      text-decoration: none;
+      margin-left: auto;
+    }
+    .news-link:hover { text-decoration: underline; }
+
+    /* ── EMPTY / LOADING ── */
+    .state-box {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--gray-400);
+    }
+    .state-box .icon { font-size: 40px; margin-bottom: 12px; opacity: 0.4; }
+    .state-box p { font-size: 14px; }
+    .state-box small { font-size: 12px; display: block; margin-top: 4px; }
+
+    .spinner {
+      width: 24px; height: 24px;
+      border: 3px solid var(--gray-200);
+      border-top-color: var(--navy);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      background: white;
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar-header {
+      padding: 20px 20px 12px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .sidebar-title { font-size: 14px; font-weight: 600; color: var(--gray-900); }
+    .sidebar-sub { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+
+    .clipping-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .clipping-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px;
+      background: var(--gray-50);
+      border-radius: var(--radius);
+      border: 1px solid var(--gray-100);
+    }
+    .clipping-num {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--red);
+      background: #FDEAEE;
+      padding: 2px 7px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .clipping-text { flex: 1; min-width: 0; }
+    .clipping-headline {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--gray-900);
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .clipping-source { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
+    .clipping-remove {
+      background: none; border: none; cursor: pointer;
+      color: var(--gray-400); font-size: 16px; line-height: 1;
+      flex-shrink: 0; padding: 0 2px;
+      transition: color 0.1s;
+    }
+    .clipping-remove:hover { color: var(--red); }
+
+    .empty-clip {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--gray-400);
+      font-size: 13px;
+    }
+    .empty-clip .icon { font-size: 32px; opacity: 0.3; margin-bottom: 8px; }
+
+    /* ── PUBLISH FOOTER ── */
+    .publish-footer {
+      padding: 16px;
+      border-top: 1px solid var(--gray-100);
+    }
+    .titulo-input {
+      width: 100%;
+      height: 38px;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      padding: 0 12px;
+      font-size: 14px;
+      font-family: var(--font-body);
+      color: var(--gray-900);
+      background: var(--gray-50);
+      margin-bottom: 10px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .titulo-input:focus { border-color: var(--navy); background: white; }
+    .titulo-input::placeholder { color: var(--gray-400); }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--gray-900);
+      color: white;
+      padding: 12px 18px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      animation: slideIn 0.2s ease;
+      max-width: 380px;
+    }
+    .toast.success { background: #1A5C36; }
+    .toast.error { background: #8B1D2A; }
+    @keyframes slideIn { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    /* ── PAST EDITIONS ── */
+    .past-section {
+      padding: 12px 20px 4px;
+      border-top: 1px solid var(--gray-100);
+    }
+    .past-label { font-size: 11px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; color: var(--gray-400); margin-bottom: 8px; }
+    .past-list { display: flex; flex-direction: column; gap: 4px; }
+    .past-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      color: var(--navy);
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: background 0.1s, border-color 0.1s;
+    }
+    .past-link:hover { background: var(--gray-50); border-color: var(--gray-200); }
+    .past-link-date { font-weight: 500; }
+    .past-link-n { font-size: 11px; color: var(--gray-400); }
+
+    /* ── LINK RESULT ── */
+    .link-result {
+      display: none;
+      background: #EEF6F0;
+      border: 1px solid #A3D4AD;
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .link-result.show { display: block; }
+    .link-result p { font-size: 12px; color: #1A5C36; font-weight: 500; margin-bottom: 6px; }
+    .link-copy-row { display: flex; gap: 6px; }
+    .link-url {
+      flex: 1;
+      font-size: 11px;
+      font-family: 'Courier New', monospace;
+      background: white;
+      border: 1px solid #A3D4AD;
+      border-radius: 6px;
+      padding: 6px 10px;
+      color: var(--gray-900);
+      cursor: text;
+      word-break: break-all;
+    }
+    .btn-copy-link {
+      height: 30px; padding: 0 10px; font-size: 11px; font-weight: 500;
+      border-radius: 6px; background: #1A5C36; color: white; border: none;
+      cursor: pointer; white-space: nowrap;
+    }
+    .btn-copy-link:hover { background: #134A2A; }
+
+    @media (max-width: 800px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { border-top: 1px solid var(--gray-200); }
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-logo">Clip<em>Diário</em></div>
+  <div class="topbar-right">
+    <span class="topbar-date" id="topbar-date"></span>
+    <a href="/edicao/" target="_blank" class="btn btn-ghost btn-sm" style="color:white; border-color:rgba(255,255,255,0.2);">
+      Ver edição de hoje ↗
+    </a>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- MAIN: busca e seleção -->
+  <main class="main">
+    <p class="section-label">Buscar notícias</p>
+
+    <div class="search-bar">
+      <div class="search-field">
+        <label for="fonte">Fonte de mídia</label>
+        <select id="fonte">
+          <option value="">— Selecione —</option>
+          <optgroup label="Portais gerais">
+            <option value="g1.globo.com">G1 — Globo</option>
+            <option value="uol.com.br">UOL Notícias</option>
+            <option value="r7.com">R7 — Record</option>
+            <option value="terra.com.br">Terra</option>
+          </optgroup>
+          <optgroup label="Jornais">
+            <option value="folha.uol.com.br">Folha de S.Paulo</option>
+            <option value="estadao.com.br">Estadão</option>
+            <option value="oglobo.globo.com">O Globo</option>
+            <option value="correiobraziliense.com.br">Correio Braziliense</option>
+          </optgroup>
+          <optgroup label="Negócios & Economia">
+            <option value="valor.globo.com">Valor Econômico</option>
+            <option value="infomoney.com.br">InfoMoney</option>
+            <option value="exame.com">Exame</option>
+          </optgroup>
+          <optgroup label="TV & Digital">
+            <option value="cnnbrasil.com.br">CNN Brasil</option>
+            <option value="band.uol.com.br">Band</option>
+            <option value="metropoles.com">Metrópoles</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="search-field grow">
+        <label for="keyword">Palavra-chave (opcional)</label>
+        <input type="text" id="keyword" placeholder="ex: economia, saúde, tecnologia..." />
+      </div>
+      <button class="btn btn-primary" onclick="buscar()" id="btn-buscar">
+        🔍 Buscar
+      </button>
+    </div>
+
+    <div class="results-header">
+      <p class="section-label" id="results-label">Resultados</p>
+      <span id="results-count" style="font-size:12px; color:var(--gray-400);"></span>
+    </div>
+
+    <div id="news-container">
+      <div class="state-box">
+        <div class="icon">📰</div>
+        <p>Selecione uma fonte e clique em Buscar</p>
+        <small>As notícias mais recentes aparecerão aqui</small>
+      </div>
+    </div>
+  </main>
+
+  <!-- SIDEBAR: clipping em construção -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title">Clipping de hoje</div>
+      <div class="sidebar-sub" id="sidebar-sub">Nenhuma notícia selecionada</div>
+    </div>
+
+    <div class="clipping-list" id="clipping-list">
+      <div class="empty-clip">
+        <div class="icon">✂️</div>
+        Selecione notícias para montar o clipping
+      </div>
+    </div>
+
+    <div class="past-section" id="past-section" style="display:none;">
+      <p class="past-label">Edições anteriores</p>
+      <div class="past-list" id="past-list"></div>
+    </div>
+
+    <div class="publish-footer">
+      <input class="titulo-input" type="text" id="titulo-input" placeholder="Título da edição (opcional)" value="Clipping Diário" />
+
+      <div class="link-result" id="link-result">
+        <p>✓ Clipping publicado com sucesso!</p>
+        <div class="link-copy-row">
+          <div class="link-url" id="link-url"></div>
+          <button class="btn-copy-link" onclick="copiarLink()">Copiar</button>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-ghost btn-sm" onclick="limparSelecao()" style="flex:0 0 auto;">Limpar</button>
+        <button class="btn btn-danger" onclick="publicar()" id="btn-publicar" style="flex:1;" disabled>
+          Publicar edição
+        </button>
+      </div>
+      <p style="font-size:11px; color:var(--gray-400); margin-top:8px; text-align:center;">
+        A edição ficará disponível em <strong>/edicao/hoje</strong> e no histórico
+      </p>
+    </div>
+  </aside>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<script>
+const ADMIN_KEY = localStorage.getItem('clipdiario_admin_key') || (() => {
+  const k = prompt('Chave de acesso do operador:');
+  if (k) localStorage.setItem('clipdiario_admin_key', k);
+  return k || '';
+})();
+
+let selectedArticles = [];
+let allFetched = [];
+
+// ── Data de hoje ──
+const hoje = new Date().toLocaleDateString('pt-BR', {
+  weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+  timeZone: 'America/Sao_Paulo'
+});
+document.getElementById('topbar-date').textContent = hoje.charAt(0).toUpperCase() + hoje.slice(1);
+
+// ── Buscar notícias ──
+async function buscar() {
+  const fonte = document.getElementById('fonte').value;
+  const keyword = document.getElementById('keyword').value.trim();
+
+  if (!fonte) { toast('Selecione uma fonte de mídia.', 'error'); return; }
+
+  const btn = document.getElementById('btn-buscar');
+  btn.disabled = true;
+  btn.textContent = 'Buscando...';
+
+  document.getElementById('news-container').innerHTML = `
+    <div class="state-box">
+      <div class="spinner"></div>
+      <p>Buscando notícias...</p>
+    </div>`;
+
+  try {
+    const params = new URLSearchParams({ source: fonte });
+    if (keyword) params.set('q', keyword);
+
+    const res = await fetch(`/api/buscar-noticias?${params}`);
+    const data = await res.json();
+
+    if (!res.ok) throw new Error(data.error || 'Erro desconhecido');
+
+    allFetched = data.articles || [];
+    document.getElementById('results-count').textContent = `${allFetched.length} notícia(s) encontrada(s)`;
+    renderResults();
+  } catch (err) {
+    document.getElementById('news-container').innerHTML = `
+      <div class="state-box">
+        <div class="icon">⚠️</div>
+        <p>${err.message}</p>
+        <small>Verifique a chave GNEWS_API_KEY no Netlify</small>
+      </div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🔍 Buscar';
+  }
+}
+
+function renderResults() {
+  if (!allFetched.length) {
+    document.getElementById('news-container').innerHTML = `
+      <div class="state-box">
+        <div class="icon">🔍</div>
+        <p>Nenhuma notícia encontrada</p>
+        <small>Tente outra fonte ou palavra-chave</small>
+      </div>`;
+    return;
+  }
+
+  const html = allFetched.map(a => {
+    const sel = selectedArticles.find(s => s.id === a.id);
+    const dt = a.publishedAt ? new Date(a.publishedAt).toLocaleString('pt-BR', {
+      day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'
+    }) : '';
+    return `
+      <div class="news-card ${sel ? 'selected' : ''}" onclick="toggleArticle('${a.id}')">
+        <div class="check-box"><div class="check-icon"></div></div>
+        ${a.image
+          ? `<img class="news-thumb" src="${a.image}" alt="" loading="lazy" onerror="this.style.display='none'" />`
+          : `<div class="news-thumb-placeholder">📄</div>`
+        }
+        <div class="news-body">
+          <div class="news-tag">${a.source}</div>
+          <div class="news-title">${escHtml(a.title)}</div>
+          ${a.description ? `<div class="news-desc">${escHtml(a.description)}</div>` : ''}
+          <div class="news-meta-row">
+            <span class="news-time">${dt}</span>
+            <a class="news-link" href="${a.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Ler original ↗</a>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  document.getElementById('news-container').innerHTML = `<div class="news-grid">${html}</div>`;
+}
+
+function toggleArticle(id) {
+  const article = allFetched.find(a => a.id === id);
+  if (!article) return;
+  const idx = selectedArticles.findIndex(a => a.id === id);
+  if (idx >= 0) {
+    selectedArticles.splice(idx, 1);
+  } else {
+    selectedArticles.push(article);
+  }
+  renderResults();
+  renderSidebar();
+}
+
+function renderSidebar() {
+  const list = document.getElementById('clipping-list');
+  const sub = document.getElementById('sidebar-sub');
+  const btn = document.getElementById('btn-publicar');
+  const n = selectedArticles.length;
+
+  sub.textContent = n === 0 ? 'Nenhuma notícia selecionada' : `${n} notícia${n > 1 ? 's' : ''} selecionada${n > 1 ? 's' : ''}`;
+  btn.disabled = n === 0;
+
+  if (n === 0) {
+    list.innerHTML = `<div class="empty-clip"><div class="icon">✂️</div>Selecione notícias para montar o clipping</div>`;
+    return;
+  }
+
+  list.innerHTML = selectedArticles.map((a, i) => `
+    <div class="clipping-item">
+      <span class="clipping-num">${String(i + 1).padStart(2, '0')}</span>
+      <div class="clipping-text">
+        <div class="clipping-headline">${escHtml(a.title)}</div>
+        <div class="clipping-source">${a.source}</div>
+      </div>
+      <button class="clipping-remove" onclick="removeArticle('${a.id}')" title="Remover">×</button>
+    </div>
+  `).join('');
+}
+
+function removeArticle(id) {
+  selectedArticles = selectedArticles.filter(a => a.id !== id);
+  renderResults();
+  renderSidebar();
+}
+
+function limparSelecao() {
+  selectedArticles = [];
+  document.getElementById('link-result').classList.remove('show');
+  renderResults();
+  renderSidebar();
+}
+
+// ── Publicar ──
+async function publicar() {
+  if (selectedArticles.length === 0) return;
+
+  const btn = document.getElementById('btn-publicar');
+  btn.disabled = true;
+  btn.textContent = 'Publicando...';
+
+  try {
+    const titulo = document.getElementById('titulo-input').value.trim() || 'Clipping Diário';
+    const res = await fetch('/api/salvar-clipping', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-admin-key': ADMIN_KEY,
+      },
+      body: JSON.stringify({ articles: selectedArticles, titulo }),
+    });
+    const data = await res.json();
+
+    if (!res.ok) throw new Error(data.error || 'Erro ao publicar');
+
+    const link = `${location.origin}${data.link}`;
+    document.getElementById('link-url').textContent = link;
+    document.getElementById('link-result').classList.add('show');
+
+    toast('Clipping publicado com sucesso!', 'success');
+    carregarEdicoesAnteriores();
+  } catch (err) {
+    toast(err.message, 'error');
+    btn.disabled = false;
+  } finally {
+    btn.textContent = 'Publicar edição';
+    btn.disabled = selectedArticles.length === 0;
+  }
+}
+
+function copiarLink() {
+  const url = document.getElementById('link-url').textContent;
+  navigator.clipboard.writeText(url).then(() => toast('Link copiado!', 'success'));
+}
+
+// ── Edições anteriores ──
+async function carregarEdicoesAnteriores() {
+  try {
+    const res = await fetch('/api/listar-edicoes');
+    const data = await res.json();
+    if (!data || data.length === 0) return;
+
+    const section = document.getElementById('past-section');
+    const list = document.getElementById('past-list');
+    section.style.display = 'block';
+
+    list.innerHTML = data.slice(0, 7).map(e => {
+      const dt = new Date(e.data + 'T12:00:00').toLocaleDateString('pt-BR', {
+        day: '2-digit', month: 'short', year: 'numeric'
+      });
+      return `<a class="past-link" href="/edicao/${e.data}" target="_blank">
+        <span class="past-link-date">${dt}</span>
+        <span class="past-link-n">ed. ${e.numero}</span>
+      </a>`;
+    }).join('');
+  } catch (_) {}
+}
+
+// ── Utils ──
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+let toastTimer;
+function toast(msg, type = '') {
+  clearTimeout(toastTimer);
+  const container = document.getElementById('toast-container');
+  container.innerHTML = `<div class="toast ${type}">${msg}</div>`;
+  toastTimer = setTimeout(() => { container.innerHTML = ''; }, 3500);
+}
+
+// Permitir buscar com Enter
+document.getElementById('keyword').addEventListener('keydown', e => {
+  if (e.key === 'Enter') buscar();
+});
+
+// Carrega histórico ao iniciar
+carregarEdicoesAnteriores();
+</script>
+
+</body>
+</html>

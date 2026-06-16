@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClipDiário</title>
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="ClipDiário" />
+  <meta name="description" content="Clipping diário de notícias selecionadas" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy: #1A2B4A;
+      --red: #C8102E;
+      --ink: #1C2026;
+      --muted: #6B7280;
+      --light: #F3F4F6;
+      --border: #E5E7EB;
+      --white: #FFFFFF;
+      --font-body: 'Inter', Georgia, sans-serif;
+      --font-display: 'Playfair Display', Georgia, serif;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: #F0F2F5;
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* ── MASTHEAD ── */
+    .masthead {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .masthead-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .masthead-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0 6px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .masthead-name {
+      font-family: var(--font-display);
+      font-size: clamp(36px, 8vw, 64px);
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -2px;
+      line-height: 1;
+      padding: 16px 0 12px;
+      text-align: center;
+      border-bottom: 4px double var(--navy);
+    }
+    .masthead-name span { color: var(--red); }
+
+    .masthead-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .masthead-edition { font-weight: 500; color: var(--navy); }
+    .masthead-count { background: var(--red); color: white; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+
+    /* ── ARCHIVE NAV ── */
+    .archive-nav {
+      background: var(--navy);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .archive-nav-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 0;
+      overflow-x: auto;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .archive-nav-inner::-webkit-scrollbar { display: none; }
+    .archive-nav-label { font-size: 11px; color: rgba(255,255,255,0.5); white-space: nowrap; padding-right: 12px; border-right: 1px solid rgba(255,255,255,0.15); margin-right: 4px; flex-shrink: 0; }
+    .arch-link {
+      display: inline-block;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.7);
+      text-decoration: none;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      transition: color 0.1s, border-color 0.1s;
+    }
+    .arch-link:hover, .arch-link.active {
+      color: white;
+      border-bottom-color: var(--red);
+    }
+
+    /* ── CONTENT ── */
+    .content {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    /* ── DESTAQUE (artigo principal) ── */
+    .destaque {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--red);
+      border-radius: 0 8px 8px 0;
+      padding: 24px 24px 20px;
+      margin-bottom: 16px;
+    }
+    .destaque-tag {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 10px;
+    }
+    .destaque-title {
+      font-family: var(--font-display);
+      font-size: clamp(22px, 4vw, 30px);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+    .destaque-desc {
+      font-size: 15px;
+      line-height: 1.65;
+      color: #374151;
+      margin-bottom: 14px;
+    }
+    .destaque-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .article-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .source-badge {
+      background: var(--light);
+      color: var(--navy);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .read-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--navy);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1px;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .read-link:hover { color: var(--red); border-color: var(--red); }
+
+    /* ── GRID DOS DEMAIS ── */
+    .articles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .article-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.15s;
+    }
+    .article-card:hover { border-color: #9CA3AF; }
+
+    .article-img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      display: block;
+      background: var(--light);
+    }
+    .article-img-placeholder {
+      height: 150px;
+      background: var(--light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      color: var(--border);
+    }
+
+    .article-body {
+      padding: 14px 16px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .article-headline {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+      margin-bottom: 8px;
+      flex: 1;
+    }
+    .article-desc {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #6B7280;
+      margin-bottom: 12px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .article-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: auto;
+    }
+
+    /* ── RODAPÉ DO JORNALZINHO ── */
+    .newspaper-footer {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px 20px 40px;
+      text-align: center;
+      border-top: 2px solid var(--navy);
+    }
+    .newspaper-footer p { font-size: 12px; color: var(--muted); }
+    .newspaper-footer strong { color: var(--navy); font-family: var(--font-display); }
+
+    /* ── ESTADOS ── */
+    .loading-screen, .error-screen {
+      min-height: 60vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      color: var(--muted);
+    }
+    .spinner {
+      width: 32px; height: 32px;
+      border: 3px solid var(--border);
+      border-top-color: var(--navy);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-screen p { font-size: 14px; }
+
+    @media (max-width: 600px) {
+      .masthead-bottom { flex-direction: column; align-items: flex-start; gap: 4px; }
+      .destaque { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Masthead -->
+<div class="masthead">
+  <div class="masthead-inner">
+    <div class="masthead-top">
+      <span id="data-publicacao">Carregando...</span>
+      <span>Distribuição interna</span>
+    </div>
+    <div class="masthead-name">Clip<span>Diário</span></div>
+    <div class="masthead-bottom">
+      <span class="masthead-edition" id="edicao-label"></span>
+      <span class="masthead-count" id="article-count"></span>
+    </div>
+  </div>
+</div>
+
+<!-- Navegação de edições -->
+<nav class="archive-nav" aria-label="Edições anteriores">
+  <div class="archive-nav-inner" id="archive-nav-inner">
+    <span class="archive-nav-label">Edições</span>
+  </div>
+</nav>
+
+<!-- Conteúdo principal -->
+<main class="content" id="main-content">
+  <div class="loading-screen">
+    <div class="spinner"></div>
+    <p>Carregando edição...</p>
+  </div>
+</main>
+
+<footer class="newspaper-footer">
+  <p><strong>ClipDiário</strong> — Curadoria de notícias selecionadas por nossos editores.</p>
+</footer>
+
+<script>
+// Descobre a data da URL: /edicao/YYYY-MM-DD ou /edicao/ (mais recente)
+function getDataFromPath() {
+  const match = location.pathname.match(/\/edicao\/(\d{4}-\d{2}-\d{2})/);
+  return match ? match[1] : null;
+}
+
+async function carregarEdicao(data) {
+  const params = data ? `?data=${data}` : '';
+  const res = await fetch(`/api/ler-clipping${params}`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || `Edição não encontrada`);
+  }
+  return res.json();
+}
+
+async function carregarNavegacao(dataAtiva) {
+  try {
+    const res = await fetch('/api/listar-edicoes');
+    const edicoes = await res.json();
+    const nav = document.getElementById('archive-nav-inner');
+
+    edicoes.slice(0, 14).forEach(e => {
+      const dt = new Date(e.data + 'T12:00:00').toLocaleDateString('pt-BR', {
+        day: '2-digit', month: 'short'
+      });
+      const a = document.createElement('a');
+      a.href = `/edicao/${e.data}`;
+      a.className = 'arch-link' + (e.data === dataAtiva ? ' active' : '');
+      a.textContent = dt;
+      nav.appendChild(a);
+    });
+  } catch (_) {}
+}
+
+function formatarData(isoDate) {
+  // isoDate pode ser YYYY-MM-DD
+  const d = new Date(isoDate + 'T12:00:00');
+  return d.toLocaleDateString('pt-BR', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+    timeZone: 'America/Sao_Paulo'
+  });
+}
+
+function formatarHora(isoString) {
+  if (!isoString) return '';
+  try {
+    return new Date(isoString).toLocaleTimeString('pt-BR', {
+      hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo'
+    });
+  } catch { return ''; }
+}
+
+function escHtml(str = '') {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function renderClipping(clipping) {
+  const { data, numero, titulo, articles } = clipping;
+  const dateStr = formatarData(data);
+
+  // Masthead
+  document.title = `${titulo} — ${dateStr}`;
+  document.getElementById('data-publicacao').textContent =
+    dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+  document.getElementById('edicao-label').textContent =
+    `Edição nº ${numero} — ${titulo}`;
+  document.getElementById('article-count').textContent =
+    `${articles.length} notícia${articles.length > 1 ? 's' : ''}`;
+
+  // Open Graph dinâmico
+  document.querySelector('meta[property="og:title"]')?.remove();
+  const ogTitle = document.createElement('meta');
+  ogTitle.setAttribute('property', 'og:title');
+  ogTitle.setAttribute('content', `${titulo} — ${dateStr}`);
+  document.head.appendChild(ogTitle);
+
+  if (!articles.length) {
+    document.getElementById('main-content').innerHTML = `
+      <div class="error-screen">
+        <p>Esta edição não tem artigos.</p>
+      </div>`;
+    return;
+  }
+
+  const [destaque, ...rest] = articles;
+
+  const destaqueHtml = `
+    <div class="destaque">
+      <div class="destaque-tag">🔖 Destaque da edição</div>
+      <div class="destaque-title">${escHtml(destaque.title)}</div>
+      ${destaque.description ? `<div class="destaque-desc">${escHtml(destaque.description)}</div>` : ''}
+      <div class="destaque-footer">
+        <div class="article-meta">
+          <span class="source-badge">${escHtml(destaque.source)}</span>
+          ${destaque.publishedAt ? `<span>${formatarHora(destaque.publishedAt)}</span>` : ''}
+        </div>
+        <a href="${escHtml(destaque.url)}" target="_blank" rel="noopener" class="read-link">
+          Ler na íntegra →
+        </a>
+      </div>
+    </div>`;
+
+  let gridHtml = '';
+  if (rest.length > 0) {
+    const cards = rest.map(a => `
+      <article class="article-card">
+        ${a.image
+          ? `<img class="article-img" src="${escHtml(a.image)}" alt="" loading="lazy" onerror="this.parentElement.querySelector('.article-img-placeholder').style.display='flex'; this.style.display='none'" /><div class="article-img-placeholder" style="display:none">📰</div>`
+          : `<div class="article-img-placeholder">📰</div>`
+        }
+        <div class="article-body">
+          <div class="article-headline">${escHtml(a.title)}</div>
+          ${a.description ? `<div class="article-desc">${escHtml(a.description)}</div>` : ''}
+          <div class="article-foot">
+            <div class="article-meta">
+              <span class="source-badge">${escHtml(a.source)}</span>
+              ${a.publishedAt ? `<span style="font-size:11px; color:var(--muted)">${formatarHora(a.publishedAt)}</span>` : ''}
+            </div>
+            <a href="${escHtml(a.url)}" target="_blank" rel="noopener" class="read-link" style="font-size:12px;">
+              Ler →
+            </a>
+          </div>
+        </div>
+      </article>`).join('');
+    gridHtml = `<div class="articles-grid" style="margin-top:16px;">${cards}</div>`;
+  }
+
+  document.getElementById('main-content').innerHTML = destaqueHtml + gridHtml;
+}
+
+async function init() {
+  const dataUrl = getDataFromPath();
+
+  try {
+    const [clipping] = await Promise.all([
+      carregarEdicao(dataUrl),
+      carregarNavegacao(dataUrl || new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' })),
+    ]);
+    renderClipping(clipping);
+  } catch (err) {
+    document.getElementById('main-content').innerHTML = `
+      <div class="error-screen">
+        <div style="font-size:48px;">📭</div>
+        <p style="font-size:16px; font-weight:500;">${escHtml(err.message)}</p>
+        <p style="font-size:13px;">Tente uma das edições anteriores no menu acima.</p>
+      </div>`;
+  }
+}
+
+init();
+</script>
+
+</body>
+</html>
